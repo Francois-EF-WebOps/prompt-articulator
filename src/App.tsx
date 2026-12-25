@@ -171,6 +171,18 @@ export default function App() {
       <p className="intro">You do not need perfect words to get started. Tell us what is on your mind. We will help you organise it into a prompt you can review, copy, or share with an AI assistant.</p>
     </section>
 
+    <section className="download-card" aria-labelledby="download-title">
+      <div className="download-copy">
+        <span className="step">TAKE IT WITH YOU</span>
+        <h2 id="download-title">Use Prompt Articulator on Android</h2>
+        <p>Install the standalone app and keep articulating prompts offline. Your drafts stay on this device.</p>
+        <small>Android APK · Free · No account or AI API key required</small>
+      </div>
+      <a className="button download-button" href="https://github.com/Francois-EF-WebOps/prompt-articulator/releases/latest/download/Prompt-Articulator.apk">
+        <span aria-hidden="true">↓</span> Download for Android
+      </a>
+    </section>
+
     <div className="workspace">
       <section className="panel editor">
         <div className="section-head">
