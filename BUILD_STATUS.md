@@ -19,7 +19,10 @@ The current articulation step is a local template, not an AI model. Native keybo
 - [x] Minimal Android WebView wrapper added on a separate feature branch
 - [x] Android build uses bundled Vite assets and skips PWA service-worker registration
 - [x] Native clipboard and Android share-sheet bridge added
-- [ ] GitHub Actions Android build validation
-- [ ] Install and test APK on a physical Android phone in airplane mode
+- [x] GitHub Actions Android debug build validation (run #10 succeeded)
+- [x] Install and basic operation test on a physical Android phone (user confirmed working)
+- [ ] Verify offline operation on a physical Android phone
 - [ ] Generate and securely back up the permanent release signing key
-- [ ] Publish a signed release APK and add its download link to the website
+- [x] Add website Android download section pointing to the stable latest-release URL
+- [x] Add automatic signed-release workflow for app changes merged to main
+- [ ] Configure GitHub Actions signing secrets and publish the first signed release
