@@ -4,45 +4,62 @@
 
 - The Android application is a small native Activity containing an Android WebView.
 - The React/Vite production build is copied into the APK under `app/src/main/assets/`.
-- `WebViewAssetLoader` serves the bundled files from the HTTPS-style local origin `appassets.androidplatform.net`.
+- `WebViewAssetLoader` serves bundled files from the local HTTPS-style origin `appassets.androidplatform.net`.
 - The app has no Internet permission. Requests outside the bundled asset origin are blocked.
 - JavaScript and DOM storage are enabled for the existing React application and its local draft history.
 - Native bridge methods provide clipboard and Android share-sheet support.
-- The Android build skips PWA service-worker registration; offline operation comes from the embedded files, not a remote website or browser cache.
+- The Android build skips PWA service-worker registration; offline operation comes from embedded files, not a remote website or browser cache.
 
 ## Build a test APK
 
-The GitHub Actions workflow **Build Prompt Articulator Android APK** builds a debug APK and uploads it as a 14-day workflow artifact. Download the artifact from the successful workflow run and install the APK on a test Android phone.
+The GitHub Actions workflow **Build Prompt Articulator Android APK** builds a debug APK and uploads it as a 14-day workflow artifact. Download the artifact from a successful workflow run and install the APK on a test Android phone.
 
-The debug build uses a separate application ID ending in `.debug`. It can coexist with a future release build, but it is not suitable for customer distribution.
+The debug build uses a separate application ID ending in `.debug`. It can coexist with the customer release, but it is not suitable for public distribution.
 
-## Release signing and website download
+## Permanent release signing
 
-Before public distribution:
+The release signing key must be generated once and retained for the lifetime of this Android application. Losing or replacing it prevents normal in-place updates for existing installations.
 
-1. Generate a permanent release keystore locally with `keytool`.
-2. Keep the keystore and passwords out of Git; retain secure offline backups.
-3. Add signing secrets to the build environment only after deciding where the private key will be stored.
-4. Build and sign a release APK.
-5. Verify its signature, checksum, installed behaviour, upgrade path and offline operation.
-6. The website links to the stable URL `https://github.com/Francois-EF-WebOps/prompt-articulator/releases/latest/download/Prompt-Articulator.apk`.
+Generate the key on a computer with Java `keytool` installed:
 
-### Automatic releases
+```bash
+keytool -genkeypair -v -keystore prompt-articulator-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias prompt-articulator
+```
 
-The **Publish Prompt Articulator Android release** workflow runs when app source, Android project, or build configuration changes reach `main`. It creates a versioned GitHub Release and attaches:
+Use the alias `prompt-articulator`. Choose strong unique passwords. Do not paste the passwords or keystore into chat, email, issues, or source control.
 
-- `Prompt-Articulator.apk` — the signed installer.
-- `Prompt-Articulator.apk.sha256` — SHA-256 checksum.
+Make two encrypted/offline backups of the keystore in separate secure locations. Store the keystore password and key password separately from those backups. Confirm that you can restore a backup before configuring automation.
 
-The website always points to the latest release asset, so the download URL does not change between app updates. The workflow also supports manual dispatch from the Actions tab.
+## Configure GitHub Actions secrets
 
-Configure these repository Actions secrets before merging/enabling the release workflow:
+In the repository, open **Settings → Secrets and variables → Actions → New repository secret**. Add these four secrets:
 
-- `ANDROID_SIGNING_KEYSTORE_BASE64` — base64-encoded permanent JKS/PKCS12 keystore.
+- `ANDROID_SIGNING_KEYSTORE_BASE64` — base64-encoded contents of the permanent keystore file.
 - `ANDROID_KEYSTORE_PASSWORD` — keystore password.
-- `ANDROID_KEY_ALIAS` — signing-key alias.
-- `ANDROID_KEY_PASSWORD` — key password.
+- `ANDROID_KEY_ALIAS` — `prompt-articulator`.
+- `ANDROID_KEY_PASSWORD` — private-key password.
 
-Keep two offline backups of the keystore and store its passwords separately. Losing the key prevents Android in-place updates for existing installations. Never commit the keystore or passwords to this repository.
+Create the Base64 value locally; never print it into a terminal transcript that may be shared:
 
-Never publish a debug-signed APK as the customer release. Do not commit a keystore or passwords to this repository.
+- macOS/Linux: `base64 -w 0 prompt-articulator-release.jks` (on macOS, use `base64 < prompt-articulator-release.jks | tr -d '\\n'`).
+- Windows PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("prompt-articulator-release.jks"))`.
+
+Paste the resulting value directly into the GitHub secret field. Do not put it in a repository file or GitHub issue.
+
+## Automatic releases
+
+The **Publish Prompt Articulator Android release** workflow runs when app source, Android project, or build configuration changes reach `main`. It:
+
+1. Requires all four signing secrets and fails closed if any are missing.
+2. Exposes signing secrets only to the steps that need them, not to dependency installation.
+3. Builds the release APK.
+4. Verifies the APK signature and SHA-256 checksum.
+5. Publishes a versioned GitHub Release with:
+   - `Prompt-Articulator.apk` — signed installer.
+   - `Prompt-Articulator.apk.sha256` — SHA-256 checksum.
+6. Removes the temporary keystore from the runner.
+
+The website uses this stable download URL:
+https://github.com/Francois-EF-WebOps/prompt-articulator/releases/latest/download/Prompt-Articulator.apk
+
+Never publish a debug-signed APK as the customer release. Do not commit a keystore, Base64 keystore value, or passwords to this repository.
