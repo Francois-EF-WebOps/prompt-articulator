@@ -318,7 +318,7 @@ class MainActivity : Activity() {
             if (connection.responseCode !in 200..299) {
                 throw IllegalStateException("GitHub returned HTTP ${connection.responseCode} for the APK.")
             }
-            val length = connection.contentLengthLong
+            val length = connection.contentLength.toLong()
             if (length > MAX_APK_BYTES) throw IllegalStateException("The APK is larger than the allowed download limit.")
             connection.inputStream.use { input ->
                 FileOutputStream(destination).use { output ->
