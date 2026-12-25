@@ -27,18 +27,24 @@ function readHistory(): SavedPrompt[] {
 }
 
 function articulatePrompt(request: string) {
-  const cleanRequest = request.trim()
-  if (!cleanRequest) return ''
+  const originalRequest = request.trim()
+  if (!originalRequest) return ''
   return [
-    'Help me with the request below. Treat my words as the source of truth for what I want:',
-    cleanRequest,
-    'Please:',
-    '- Focus on the outcome I am asking for, not a different or broader task.',
-    '- Keep my meaning, priorities, and stated limits.',
-    '- Do not invent facts, requirements, resources, or preferences.',
-    '- If something essential is unclear, ask me the smallest number of useful questions. Otherwise, state any assumptions.',
-    '- Give me a clear, practical response in a format that suits my request.',
+    'Help me with the request below. The original wording is the source of truth. Do not silently replace, correct, or reinterpret it:',
+    'ORIGINAL WORDS:',
+    originalRequest,
+    'CLARITY BEFORE ANSWERING:',
+    '- Keep the original wording visible and preserve its meaning, priorities, and stated limits.',
+    '- If spelling, grammar, phrasing, or voice-dictation errors may obscure the meaning, provide a separate, clearly labelled suggested clarification.',
+    '- Treat any clarification as a proposal, not as a replacement for the original words.',
+    '- If there is one highly likely interpretation and the correction does not change the substance, state it briefly and proceed.',
+    '- If multiple meanings are plausible, or a correction could materially change the request, ask the smallest number of useful confirmation questions before acting.',
+    '- Never invent facts, requirements, resources, or preferences to make the request sound clearer.',
+    'THEN RESPOND:',
+    '- Address the intended outcome, not a different or broader task.',
+    '- Give a clear, practical response in a format suited to the request.',
     '- Distinguish verified facts from estimates, assumptions, and uncertainty.',
+    '- Keep the clarification and the answer separate so the user can review what was inferred.',
   ].join('\n\n')
 }
 
@@ -180,16 +186,16 @@ export default function App() {
 
       <section className="panel output">
         <div className="section-head">
-          <div><span className="step">02 / YOUR PROMPT</span><h2>Here is a structured version</h2></div>
+          <div><span className="step">02 / YOUR PROMPT</span><h2>Original words + clearer meaning</h2></div>
           <span className="preview-label">LIVE RESULT</span>
         </div>
-        <p className="companion-message">{prompt ? 'I have kept your original words and added a little structure. Read through it and make sure it still says what you mean.' : 'When you are ready, your prompt will take shape here. You stay in control of every word.'}</p>
+        <p className="companion-message">{prompt ? 'Your original words stay intact. The AI you share with is asked to suggest a clearer reading separately, and to check with you if the meaning is uncertain.' : 'When you are ready, your prompt will take shape here. You stay in control of every word.'}</p>
         <div className="prompt-preview">{prompt || <span className="placeholder">Your words will appear here as a prompt you can review before sharing.</span>}</div>
         <div className="output-actions">
           <button className="button primary" onClick={copyPrompt}>Copy prompt</button>
           <button className="button share" onClick={sharePrompt}>↗ Share to AI app</button>
         </div>
-        <p className="handoff-note">This step uses a local template, not an AI model. Sharing sends the text to the app you choose. The receiving app handles what happens next.</p>
+        <p className="handoff-note">This step uses a local template, not an AI model. It carries your original words and asks the receiving AI to keep any suggested clarification separate. Sharing sends the text to the app you choose.</p>
       </section>
     </div>
 
