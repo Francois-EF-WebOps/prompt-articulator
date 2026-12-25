@@ -1,15 +1,20 @@
 # Prompt Articulator
 
-A local-first, Android-friendly prompt articulation PWA. This is an early prototype, not an AI model or autonomous agent.
+A local-first, Android-friendly prompt articulation PWA. The core experience uses one free-form input: users can type a request or dictate into the field using their phone keyboard's microphone.
 
 ## Current capabilities
 
-- Turn an objective and optional context into a structured prompt.
-- Preview the result while editing.
-- Copy or share the prompt through the browser/Android share sheet.
+- Turn one written or dictated request into a clearer, structured prompt using a local template.
+- Preview the articulated prompt as the user types.
+- Copy or share the result through the browser/Android share sheet.
 - Save up to 30 drafts in the current browser's local storage.
+- Load and delete saved drafts.
 - Install as a PWA where the browser supports installation.
 - Static deployment to GitHub Pages.
+
+## Important limitation
+
+The current articulation step is deterministic and runs in the browser. It does not call an AI model, interpret meaning with an LLM, or require a provider/API key. The user can share the resulting prompt with an installed AI app. Native keyboard dictation is provided by the Android keyboard/browser, not by a separate speech-recognition service inside this app.
 
 ## Privacy and limitations
 
@@ -34,13 +39,13 @@ npm run dev
 1. In repository Settings → Pages, choose **GitHub Actions** as the source.
 2. Ensure Actions are enabled for the repository.
 3. Push a commit to `main` or run the deployment workflow manually.
-4. Expected URL: `https://francois-ef-webops.github.io/prompt-articulator/`.
+4. Expected URL: https://francois-ef-webops.github.io/prompt-articulator/.
 
-The workflow builds with the repository subpath. Review GitHub Pages' current acceptable-use and commercial-use terms before using it as the primary host for a commercial SaaS or transaction-oriented service.
+Review GitHub Pages' current acceptable-use and commercial-use terms before using it as the primary host for a commercial SaaS or transaction-oriented service.
 
 ## Planned, not implemented
 
-- Prompt quality evaluation beyond basic completeness indicators.
+- Actual AI-based articulation through a user-selected provider.
 - User-selected local AI/model execution.
 - Provider adapters and secure server-side execution.
 - Native Android AppFunctions integration.
