@@ -61,6 +61,8 @@ The Android project wraps the same React/Vite application in a native Android We
 
 The Android wrapper provides native clipboard and Android share-sheet actions. Draft history remains in the app's local WebView storage on that device.
 
+The website includes an **Download for Android** link. It points to the latest signed GitHub Release, so the public download address remains stable as new app versions are published. Once the release signing secrets are configured, changes to the app merged into `main` automatically build and publish a new versioned APK.
+
 ### Build a test APK
 
 The repository's **Build Android APK** GitHub Actions workflow creates a debug-signed APK artifact for installation testing. A debug APK is for testing, not public distribution. A separately generated, securely stored release signing key is required before publishing a customer download.
