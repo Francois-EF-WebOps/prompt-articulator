@@ -27,6 +27,20 @@ https://github.com/Francois-EF-WebOps/prompt-articulator/releases/latest/downloa
 
 The download becomes available after the permanent release signing key is configured and the first signed release succeeds. Future app changes merged into `main` publish a versioned release and checksum automatically.
 
+
+### Opt-in Android updates
+
+- Updates are checked only when the user taps **Check for updates** inside the Android app.
+- The app contacts the official GitHub Releases API and shows the published version and release notes.
+- No APK is downloaded until the user chooses **Download update**.
+- The downloaded APK is checked against the SHA-256 checksum published with that release before Android's installer is opened.
+- Android validates package identity and signing-certificate compatibility. If the package or signing key does not match, Android rejects the update; the app does not uninstall itself or replace the installed app with a different package.
+- Declining or cancelling leaves the installed version in place. Local drafts remain in the app's existing WebView storage.
+- Android may require the user to allow Prompt Articulator to request APK installation. This permission is used only after the user chooses to install an update.
+- The app keeps one stable release application ID: `com.francoisefwebops.promptarticulator`. The separate `.debug` package is a developer build only, not another production release. Android manufacturer clone-app features and separate Android profiles are outside the app's control.
+
+The update check adds Android network access for the native update client only; the WebView continues to block non-bundled web requests. The core articulation and draft workflow remains offline-capable.
+
 ## Privacy and limitations
 
 - No account, backend, analytics, AI provider, or API key is used.

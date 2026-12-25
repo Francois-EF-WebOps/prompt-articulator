@@ -77,3 +77,8 @@ footer{display:flex;justify-content:space-between;gap:12px;padding:23px 2px 0;co
 .analysis-card textarea{margin-top:6px;min-height:70px}
 .status{font:10px ui-monospace,SFMono-Regular,Consolas,monospace;color:#a6f0ce;border:1px solid #315d4b;border-radius:20px;padding:5px 8px}
 .status-warn{color:#ffd49a;border-color:#755a37}
+
+.topbar-actions{display:flex;align-items:center;gap:14px}
+.update-check{border:1px solid #40556b;border-radius:7px;background:#14243a;color:#dce8f6;padding:7px 10px;font-size:10px;font-weight:650;cursor:pointer}
+.update-check:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:420px){.topbar-actions{gap:8px}.update-check{padding:6px 7px;font-size:9px}.local-tag{font-size:9px;letter-spacing:.6px}}

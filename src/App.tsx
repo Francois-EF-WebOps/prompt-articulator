@@ -7,6 +7,7 @@ declare global {
     PromptArticulatorNative?: {
       copyText: (text: string) => void
       shareText: (text: string) => void
+      checkForUpdates: () => void
     }
   }
 }
@@ -124,7 +125,10 @@ export default function App() {
   return <main className="shell">
     <header className="topbar">
       <a className="brand" href="#top"><span className="brand-mark">P</span><span>Prompt <b>Articulator</b></span></a>
-      <span className="local-tag"><i /> Local-first</span>
+      <div className="topbar-actions">
+        {window.PromptArticulatorNative && <button className="update-check" onClick={() => window.PromptArticulatorNative?.checkForUpdates()}>Check for updates</button>}
+        <span className="local-tag"><i /> Local-first</span>
+      </div>
     </header>
 
     <section className="hero" id="top">
