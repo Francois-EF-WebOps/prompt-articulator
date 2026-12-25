@@ -134,7 +134,7 @@ export default function App() {
     <section className="hero" id="top">
       <p className="eyebrow">FROM ROUGH THOUGHT TO CLEAR TASK</p>
       <h1>Think freely.<br/><em>Keep your meaning.</em></h1>
-      <p className="intro">Capture what you mean in your own words. The articulator identifies the likely task, detects some missing or ambiguous details, and builds a structured request you can review before sharing.</p>
+      <p className="intro">Write it your way. Review the proposed prompt, then copy it into the AI app of your choice.</p>
     </section>
 
     {!window.PromptArticulatorNative && <section className="download-card" aria-labelledby="download-title">
@@ -147,33 +147,37 @@ export default function App() {
         <div className="section-head"><div><span className="step">01 / YOUR THOUGHT</span><h2>What are you trying to do?</h2></div><span className="counter">{request.length.toLocaleString()} / {MAX_REQUEST_LENGTH.toLocaleString()}</span></div>
         <label htmlFor="request">Write, dictate or paste your rough thought</label>
         <textarea id="request" className="task-input single-input" value={request} onChange={event => setRequest(event.target.value.slice(0, MAX_REQUEST_LENGTH))} placeholder="Start anywhere. Include what you want, what is happening, and anything that must be respected…" rows={7} maxLength={MAX_REQUEST_LENGTH}/>
-        <p className="input-help">Your original wording stays visible. You can clarify without rewriting your first thought.</p>
+        
 
-        {request.trim() && <div className="analysis-card" aria-live="polite">
-          <div className="analysis-heading"><span className="step">LOCAL ANALYSIS</span><span className={result.status === 'clarification-recommended' ? 'status status-warn' : 'status'}>{result.status === 'clarification-recommended' ? 'Clarification recommended' : 'Structured draft'}</span></div>
-          <strong>{result.taskLabel}</strong>
-          <small>Provisional classification · {result.confidence} confidence</small>
-          {result.detectedGoals.length > 0 && <p><b>Possible goals:</b> {result.detectedGoals.join(' · ')}</p>}
-          {result.detectedConstraints.length > 0 && <p><b>Detected limits:</b> {result.detectedConstraints.join(' · ')}</p>}
-          {result.clarificationQuestions.length > 0 && <div className="question-list"><b>One point may need clarification:</b><ul>{result.clarificationQuestions.map(question => <li key={question}>{question}</li>)}</ul></div>}
-          <label htmlFor="clarification">Your clarification (optional)</label>
-          <textarea id="clarification" value={clarification} onChange={event => setClarification(event.target.value.slice(0, MAX_REQUEST_LENGTH))} rows={3} placeholder="Answer the question above, add context, or leave this blank. Nothing will be assumed…"/>
-        </div>}
 
-        <p className="privacy-note"><span>◇</span> Analysis runs locally using rules. It does not call an AI model. Your text is stored only when you save a draft. Keyboard dictation may use its own service.</p>
+
+        <p className="privacy-note">Private by default · Local analysis · Drafts save only when you choose.</p>
         <div className="actions"><button className="button primary" onClick={savePrompt}>Save draft</button><button className="button secondary" onClick={clearCurrent}>Clear</button></div>
         {storageWarning && <p className="storage-warning" role="status">This browser could not save changes. Your drafts may not remain after you leave.</p>}
       </section>
 
       <section className="panel output">
-        <div className="section-head"><div><span className="step">02 / YOUR STRUCTURED REQUEST</span><h2>Review before sharing</h2></div><span className="preview-label">LIVE RESULT</span></div>
-        <p className="companion-message">{prompt ? 'The prompt separates your original request from provisional interpretation and task-specific quality checks.' : 'Your structured request will appear here.'}</p>
+        <div className="section-head"><div><h2>Proposed prompt</h2></div></div>
         <div className="prompt-preview">{prompt || <span className="placeholder">Your words will appear here as a structured request.</span>}</div>
         <div className="output-actions"><button className="button primary" onClick={copyPrompt}>Copy prompt</button><button className="button share" onClick={sharePrompt}>↗ Share to AI app</button></div>
-        <p className="handoff-note">The offline engine uses transparent rules, not an AI model. It can miss nuance. Review the interpretation and questions before sharing.</p>
+        
       </section>
     </div>
 
+    {request.trim() && <section className="analysis-card analysis-lower" aria-live="polite">
+      <details>
+        <summary>Review local analysis</summary>
+        <div className="analysis-content">
+          <strong>{result.taskLabel}</strong>
+          <small>{result.status === 'clarification-recommended' ? 'Clarification may help' : 'Structured draft'} · {result.confidence} confidence</small>
+          {result.detectedGoals.length > 0 && <p><b>Possible goals:</b> {result.detectedGoals.join(' · ')}</p>}
+          {result.detectedConstraints.length > 0 && <p><b>Detected limits:</b> {result.detectedConstraints.join(' · ')}</p>}
+          {result.clarificationQuestions.length > 0 && <div className="question-list"><b>One point may need clarification</b><ul>{result.clarificationQuestions.map(question => <li key={question}>{question}</li>)}</ul></div>}
+          <label htmlFor="clarification">Clarification (optional)</label>
+          <textarea id="clarification" value={clarification} onChange={event => setClarification(event.target.value.slice(0, MAX_REQUEST_LENGTH))} rows={3} placeholder="Add context only if needed…"/>
+        </div>
+      </details>
+    </section>}
     <section className="learning panel"><details><summary>How the articulator works</summary><p className="learning-intro">It classifies common task patterns, preserves the original thought, detects selected goals and constraints, and recommends clarification when its rules detect ambiguity. It cannot reliably understand every phrase or infer context like a language model.</p><ol className="learning-points"><li>Keep your original thought intact.</li><li>Check the provisional task classification.</li><li>Answer only questions that matter.</li><li>Review the structured prompt before sharing.</li></ol></details></section>
 
     <section className="history panel">
