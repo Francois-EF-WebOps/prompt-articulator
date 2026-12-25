@@ -186,7 +186,7 @@ export default function App() {
 
       <section className="panel output">
         <div className="section-head">
-          <div><span className="step">02 / YOUR PROMPT</span><h2>Original words + clearer meaning</h2></div>
+          <div><span className="step">02 / YOUR PROMPT</span><h2>Original words + clarity check</h2></div>
           <span className="preview-label">LIVE RESULT</span>
         </div>
         <p className="companion-message">{prompt ? 'Your original words stay intact. The AI you share with is asked to suggest a clearer reading separately, and to check with you if the meaning is uncertain.' : 'When you are ready, your prompt will take shape here. You stay in control of every word.'}</p>
