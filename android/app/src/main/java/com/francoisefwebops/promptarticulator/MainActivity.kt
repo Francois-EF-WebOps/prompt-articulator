@@ -31,6 +31,7 @@ import java.util.concurrent.Executors
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private val updateExecutor = Executors.newSingleThreadExecutor()
+    private var checkDialog: AlertDialog? = null
     private var downloadProgress: ProgressDialog? = null
     private var pendingUpdateFile: File? = null
 
@@ -131,12 +132,13 @@ class MainActivity : Activity() {
     }
 
     private fun fetchLatestRelease() {
-        AlertDialog.Builder(this)
+        checkDialog = AlertDialog.Builder(this)
             .setTitle("Checking for updates")
             .setMessage("Contacting the official Prompt Articulator release page…")
             .setCancelable(false)
             .setNegativeButton("Close", null)
-            .show()
+            .create()
+        checkDialog?.show()
 
         updateExecutor.execute {
             try {
@@ -171,9 +173,15 @@ class MainActivity : Activity() {
                     apkUrl = apkUrl,
                     checksumUrl = checksumUrl
                 )
-                runOnUiThread { showReleaseResult(release) }
+                runOnUiThread {
+                    checkDialog?.dismiss()
+                    checkDialog = null
+                    showReleaseResult(release)
+                }
             } catch (error: Exception) {
                 runOnUiThread {
+                    checkDialog?.dismiss()
+                    checkDialog = null
                     showUpdateError(error.message ?: "Could not check for updates. Try again later.")
                 }
             }
@@ -376,6 +384,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        checkDialog?.dismiss()
         downloadProgress?.dismiss()
         updateExecutor.shutdownNow()
         if (::webView.isInitialized) {
