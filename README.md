@@ -1,28 +1,37 @@
 # Prompt Articulator
 
-A local-first, Android-friendly prompt articulation PWA. The core experience uses one free-form input: users can type a request or dictate into the field using their phone keyboard's microphone.
+A local-first, Android-friendly prompt articulation app. The core experience uses one free-form input: users can type a request or dictate into the field using their phone keyboard's microphone.
 
 ## Current capabilities
 
 - Turn one written or dictated request into a clearer, structured prompt using a local template.
 - Preview the articulated prompt as the user types.
 - Copy or share the result through the browser/Android share sheet.
-- Save up to 30 drafts in the current browser's local storage.
+- Save up to 30 drafts in local storage on the current device.
 - Load and delete saved drafts.
 - Install as a PWA where the browser supports installation.
-- Static deployment to GitHub Pages.
+- Install the standalone Android app from the download link below.
 
 ## Important limitation
 
-The current articulation step is deterministic and runs in the browser. It does not call an AI model, interpret meaning with an LLM, or require a provider/API key. The user can share the resulting prompt with an installed AI app. Native keyboard dictation is provided by the Android keyboard/browser, not by a separate speech-recognition service inside this app.
+Prompt Articulator prepares the prompt only. Its articulation step is deterministic and runs locally; it does not call an AI model, interpret meaning with an LLM, or require a provider/API key. The user reviews the prompt and shares it with an AI app of their choice. That external app handles the response. Native keyboard dictation is provided by the Android keyboard, not by a separate speech-recognition service inside this app.
+
+## Android download
+
+The standalone Android app bundles the web application inside a native WebView. After installation, the core app works offline and does not require the website, an account, a backend, or an AI API key. Android System WebView remains a platform component. Drafts stay on the device.
+
+Download the latest signed APK:
+https://github.com/Francois-EF-WebOps/prompt-articulator/releases/latest/download/Prompt-Articulator.apk
+
+The download becomes available after the permanent release signing key is configured and the first signed release succeeds. Future app changes merged into `main` publish a versioned release and checksum automatically.
 
 ## Privacy and limitations
 
 - No account, backend, analytics, AI provider, or API key is used.
-- Drafts are stored in local browser storage and are not synchronized across devices.
-- Clearing browser/site data can remove saved drafts. Back up important drafts separately.
-- Sharing hands text to another installed app; it does not create an automatic agent connection or guarantee a response hand-back.
-- Google Fonts is an external network request for typography. The app remains usable if fonts cannot load.
+- Browser/PWA drafts are stored in that browser's local storage; Android drafts are stored in the app's local WebView storage. They are not synchronized across devices.
+- Clearing browser/site data or uninstalling the app can remove saved drafts. Back up important drafts separately.
+- Sharing sends text to another installed app; it does not create an automatic agent connection or guarantee a response hand-back.
+- The web version may request Google Fonts for typography. The Android app bundles its own application assets and blocks non-bundled web requests.
 - Do not enter confidential or sensitive information unless you understand the destination app's privacy terms before sharing.
 
 ## Local development
@@ -36,10 +45,8 @@ npm run dev
 
 ## GitHub Pages deployment
 
-1. In repository Settings → Pages, choose **GitHub Actions** as the source.
-2. Ensure Actions are enabled for the repository.
-3. Push a commit to `main` or run the deployment workflow manually.
-4. Expected URL: https://francois-ef-webops.github.io/prompt-articulator/.
+The public web app is hosted at:
+https://francois-ef-webops.github.io/prompt-articulator/
 
 Review GitHub Pages' current acceptable-use and commercial-use terms before using it as the primary host for a commercial SaaS or transaction-oriented service.
 
