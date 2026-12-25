@@ -69,7 +69,7 @@ class MainActivity : Activity() {
                 view: WebView?,
                 request: WebResourceRequest?
             ): Boolean {
-                return request.url.host != ASSET_HOST
+                return request?.url?.host != ASSET_HOST
             }
         }
 
