@@ -4,7 +4,9 @@ A local-first, Android-friendly prompt articulation app. The core experience use
 
 ## Current capabilities
 
-- Turn one written or dictated request into a clearer, structured prompt using a local template.
+- Preserve the original wording while suggesting a provisional task category.
+- Detect selected goals and explicit constraints, and recommend clarification for selected ambiguities.
+- Build task-specific structured requests for fitness, software, research, writing, planning, troubleshooting and creative work.
 - Preview the articulated prompt as the user types.
 - Copy or share the result through the browser/Android share sheet.
 - Save up to 30 drafts in local storage on the current device.
@@ -14,7 +16,7 @@ A local-first, Android-friendly prompt articulation app. The core experience use
 
 ## Important limitation
 
-Prompt Articulator prepares the prompt only. Its articulation step is deterministic and runs locally; it does not call an AI model, interpret meaning with an LLM, or require a provider/API key. The user reviews the prompt and shares it with an AI app of their choice. That external app handles the response. Native keyboard dictation is provided by the Android keyboard, not by a separate speech-recognition service inside this app.
+The articulation engine is deterministic and runs locally. It uses transparent keyword rules, not an AI model. Classification and detected goals are provisional; the engine can miss nuance, synonyms, negation, multilingual wording and context. It preserves the original thought, surfaces selected constraints and ambiguity, and generates task-specific instructions. It does not claim human-level semantic understanding or require a provider/API key. The user reviews the prompt and shares it with an AI app of their choice. That external app handles the response. Native keyboard dictation is provided by the Android keyboard, not by a separate speech-recognition service inside this app.
 
 ## Android download
 
@@ -50,7 +52,7 @@ https://francois-ef-webops.github.io/prompt-articulator/
 
 Review GitHub Pages' current acceptable-use and commercial-use terms before using it as the primary host for a commercial SaaS or transaction-oriented service.
 
-## Planned, not implemented
+See [the articulation engine design and limitations](docs/ARTICULATION_ENGINE.md).\n\n## Planned, not implemented
 
 - Actual AI-based articulation through a user-selected provider.
 - User-selected local AI/model execution.
