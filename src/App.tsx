@@ -77,6 +77,16 @@ export default function App() {
         <p className="handoff-note">This version is shaped locally using a prompt template; it does not call an AI model. Sharing opens Android's available text-sharing targets. The receiving app must support text sharing.</p>
       </section>
     </div>
+    <section className="learning panel" aria-labelledby="learning-title">
+      <div className="learning-heading"><span className="step">A QUICK GUIDE</span><h2 id="learning-title">Five ways to get better AI results</h2><p>Use these habits to make your next request clearer.</p></div>
+      <ol className="learning-points">
+        <li><span>01</span><p>Start with the outcome you want to achieve.</p></li>
+        <li><span>02</span><p>Add context that helps the assistant understand your situation.</p></li>
+        <li><span>03</span><p>State your limits: budget, time, tools, or location.</p></li>
+        <li><span>04</span><p>Describe the result and format you expect.</p></li>
+        <li><span>05</span><p>Review the prompt; remove sensitive details before sharing.</p></li>
+      </ol>
+    </section>
     <section className="history panel"><div className="section-head"><div><span className="step">03 / REUSE</span><h2>Recent drafts</h2></div><span className="counter">{history.length} / 30</span></div>
       {history.length ? <div className="history-list">{history.map(item => <article className="history-item" key={item.id}><div><strong>{item.title}</strong><small>{new Date(item.createdAt).toLocaleString()}</small></div><div className="history-actions"><button onClick={() => loadPrompt(item)}>Load</button><button onClick={() => setHistory(current => current.filter(x => x.id !== item.id))} aria-label={`Delete ${item.title}`}>Delete</button></div></article>)}</div> : <p className="empty">No saved drafts yet. Save a request to keep it on this device.</p>}
       {history.length > 0 && <button className="clear-history" onClick={() => { if (window.confirm('Delete all locally saved drafts?')) setHistory([]) }}>Clear all history</button>}
