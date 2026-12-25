@@ -14,7 +14,7 @@ button,input,textarea,select{font:inherit}
 h1{font:800 clamp(38px,6vw,64px)/1.05 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-3px;margin:15px 0 18px;color:#f3f6fb}
 h1 em{font-style:normal;color:#a6f0ce}
 .intro{color:#aab7c9;line-height:1.65;font-size:16px;max-width:570px}
-.workspace{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.download-card{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 0 18px;padding:22px 24px;border:1px solid #36536a;border-radius:15px;background:linear-gradient(110deg,rgba(25,49,65,.98),rgba(17,28,45,.98))}.download-copy{max-width:620px}.download-copy h2{font-size:19px;letter-spacing:-.5px;margin:8px 0;color:#f1f5fb}.download-copy p{font-size:12px;line-height:1.6;color:#c1d0df;margin:0 0 7px}.download-copy small{font-size:10px;color:#91a0b6}.download-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;text-decoration:none;background:var(--accent);color:#102033}.download-button span{font-size:18px;line-height:1}.workspace{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .panel{background:linear-gradient(145deg,rgba(20,32,50,.98),rgba(15,25,41,.98));border:1px solid var(--line);border-radius:15px;padding:24px;box-shadow:0 14px 38px #0002}
 .section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:24px}
 .section-head h2{font:700 19px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.5px;margin:8px 0 0;color:#f1f5fb}
@@ -61,6 +61,6 @@ textarea:focus,input:focus,select:focus{border-color:#8bdab9;box-shadow:0 0 0 2p
 .learning-points{padding-left:20px;margin:0;color:#dce6f2;font-size:11px;line-height:1.9}
 footer{display:flex;justify-content:space-between;gap:12px;padding:23px 2px 0;color:#91a0b6;font:9px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.3px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#e4f9ee;color:#102033;padding:11px 17px;border-radius:9px;font-size:12px;font-weight:700;box-shadow:0 8px 28px #0005;max-width:calc(100% - 30px);text-align:center;z-index:10}
-@media(max-width:760px){.shell{width:min(100% - 26px,560px);padding-top:15px}.hero{padding:43px 2px 28px}h1{letter-spacing:-2px}.workspace{grid-template-columns:1fr}.panel{padding:19px}.prompt-preview{min-height:260px;max-height:430px}.history{margin-top:13px}}
+@media(max-width:760px){.shell{width:min(100% - 26px,560px);padding-top:15px}.hero{padding:43px 2px 28px}h1{letter-spacing:-2px}.download-card{align-items:flex-start;flex-direction:column;gap:15px;padding:19px}.download-button{width:100%}.workspace{grid-template-columns:1fr}.panel{padding:19px}.prompt-preview{min-height:260px;max-height:430px}.history{margin-top:13px}}
 @media(max-width:420px){.section-head h2{font-size:17px}.panel{padding:16px}.history-item{align-items:flex-start}.history-actions{flex-direction:column;gap:3px}.history-actions button{padding:5px}footer{flex-direction:column}}
 @media(prefers-reduced-motion:no-preference){.panel{transition:border-color .18s ease}.panel:focus-within{border-color:#405a72}}
