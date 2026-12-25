@@ -16,6 +16,7 @@ type SavedPrompt = { id: string; title: string; prompt: string; createdAt: numbe
 const STORAGE_KEY = 'prompt-articulator.history.v1'
 const MAX_REQUEST_LENGTH = 10_000
 const MAX_HISTORY = 30
+const APK_URL = 'https://github.com/Francois-EF-WebOps/prompt-articulator/releases/latest/download/Prompt-Articulator.apk'
 
 function readHistory(): SavedPrompt[] {
   try {
@@ -34,7 +35,7 @@ function readHistory(): SavedPrompt[] {
 }
 
 function normaliseRequest(value: string) {
-  return value.trim().replace(/\s+/g, ' ').toLocaleLowerCase()
+  return value.trim().replace(/\\s+/g, ' ').toLocaleLowerCase()
 }
 
 export default function App() {
@@ -95,7 +96,7 @@ export default function App() {
       setNotice('You have already saved this thought. Find it in Recent drafts.')
       return
     }
-    const title = task.replace(/\s+/g, ' ').slice(0, 54)
+    const title = task.replace(/\\s+/g, ' ').slice(0, 54)
     const next = [{ id: crypto.randomUUID(), title, prompt, createdAt: Date.now(), task, clarification: clarification.trim() }, ...history].slice(0, MAX_HISTORY)
     setNotice(commitHistory(next) ? 'Your thought and clarification are saved on this device.' : 'This browser could not save your thought. Copy it before leaving.')
   }
@@ -104,6 +105,7 @@ export default function App() {
     setRequest(item.task ?? item.prompt)
     setClarification(item.clarification ?? '')
     setNotice('Your draft is back.')
+    document.getElementById('request')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
 
   function deletePrompt(id: string) {
@@ -124,8 +126,9 @@ export default function App() {
 
   return <main className="shell">
     <header className="topbar">
-      <a className="brand" href="#top"><span className="brand-mark">P</span><span>Prompt <b>Articulator</b></span></a>
+      <a className="brand" href="#top" aria-label="Prompt Articulator home"><span className="brand-mark">P</span><span>Prompt <b>Articulator</b></span></a>
       <div className="topbar-actions">
+        {!window.PromptArticulatorNative && <a className="android-link" href={APK_URL}><span aria-hidden="true">↓</span> Get Android app</a>}
         {window.PromptArticulatorNative && <button className="update-check" onClick={() => window.PromptArticulatorNative?.checkForUpdates()}>Check for updates</button>}
         <span className="local-tag"><i /> Local-first</span>
       </div>
@@ -135,32 +138,25 @@ export default function App() {
       <p className="eyebrow">FROM ROUGH THOUGHT TO CLEAR TASK</p>
       <h1>Think freely.<br/><em>Keep your meaning.</em></h1>
       <p className="intro">Write it your way. Review the proposed prompt, then copy it into the AI app of your choice.</p>
+      <p className="hero-note"><span aria-hidden="true">✳</span> No account. No API key. Your drafts stay on this device.</p>
     </section>
 
-    {!window.PromptArticulatorNative && <section className="download-card" aria-labelledby="download-title">
-      <div className="download-copy"><span className="step">TAKE IT WITH YOU</span><h2 id="download-title">Use Prompt Articulator on Android</h2><p>Install the standalone app and keep articulating prompts offline. Your drafts stay on this device.</p><small>Android APK · Free · No account or AI API key required</small></div>
-      <a className="button download-button" href="https://github.com/Francois-EF-WebOps/prompt-articulator/releases/latest/download/Prompt-Articulator.apk"><span aria-hidden="true">↓</span> Download for Android</a>
-    </section>}
-
     <div className="workspace">
-      <section className="panel editor">
-        <div className="section-head"><div><span className="step">01 / YOUR THOUGHT</span><h2>What are you trying to do?</h2></div><span className="counter">{request.length.toLocaleString()} / {MAX_REQUEST_LENGTH.toLocaleString()}</span></div>
+      <section className="panel editor" aria-labelledby="thought-title">
+        <div className="section-head"><div><span className="step">01 / YOUR THOUGHT</span><h2 id="thought-title">What are you trying to do?</h2></div><span className="counter">{request.length.toLocaleString()} / {MAX_REQUEST_LENGTH.toLocaleString()}</span></div>
         <label htmlFor="request">Write, dictate or paste your rough thought</label>
         <textarea id="request" className="task-input single-input" value={request} onChange={event => setRequest(event.target.value.slice(0, MAX_REQUEST_LENGTH))} placeholder="Start anywhere. Include what you want, what is happening, and anything that must be respected…" rows={7} maxLength={MAX_REQUEST_LENGTH}/>
-        
-
-
-
         <p className="privacy-note">Private by default · Local analysis · Drafts save only when you choose.</p>
         <div className="actions"><button className="button primary" onClick={savePrompt}>Save draft</button><button className="button secondary" onClick={clearCurrent}>Clear</button></div>
         {storageWarning && <p className="storage-warning" role="status">This browser could not save changes. Your drafts may not remain after you leave.</p>}
       </section>
 
-      <section className="panel output">
-        <div className="section-head"><div><h2>Proposed prompt</h2></div></div>
-        <div className="prompt-preview">{prompt || <span className="placeholder">Your words will appear here as a structured request.</span>}</div>
+      <section className="panel output" aria-labelledby="prompt-title">
+        <div className="section-head"><div><span className="step">02 / YOUR PROMPT</span><h2 id="prompt-title">A clearer version</h2></div><span className="live-tag"><i/> LIVE</span></div>
+        <p className="output-intro">Your original meaning, organised into a prompt you can review and use.</p>
+        <div className="prompt-preview" aria-live="polite">{prompt || <span className="placeholder">Your words will appear here as a structured request.</span>}</div>
         <div className="output-actions"><button className="button primary" onClick={copyPrompt}>Copy prompt</button><button className="button share" onClick={sharePrompt}>↗ Share to AI app</button></div>
-        
+        <p className="handoff-note">This step uses a local template, not an AI model. The receiving app handles what happens next.</p>
       </section>
     </div>
 
@@ -178,6 +174,7 @@ export default function App() {
         </div>
       </details>
     </section>}
+
     <section className="learning panel"><details><summary>How the articulator works</summary><p className="learning-intro">It classifies common task patterns, preserves the original thought, detects selected goals and constraints, and recommends clarification when its rules detect ambiguity. It cannot reliably understand every phrase or infer context like a language model.</p><ol className="learning-points"><li>Keep your original thought intact.</li><li>Check the provisional task classification.</li><li>Answer only questions that matter.</li><li>Review the structured prompt before sharing.</li></ol></details></section>
 
     <section className="history panel">
@@ -185,7 +182,7 @@ export default function App() {
       {history.length ? <div className="history-list">{history.map(item => <article className="history-item" key={item.id}><div><strong>{item.title}</strong><small>{new Date(item.createdAt).toLocaleString()}</small></div><div className="history-actions"><button onClick={() => loadPrompt(item)}>Load</button><button onClick={() => deletePrompt(item.id)} aria-label={`Delete ${item.title}`}>Delete</button></div></article>)}</div> : <p className="empty">Nothing saved yet. Your drafts remain on this device.</p>}
       {history.length > 0 && <button className="clear-history" onClick={clearHistory}>Clear all history</button>}
     </section>
-    <footer><span>Prompt Articulator · Stabilized articulation engine</span><span>Local rules · No account · No AI API key · No tracking</span></footer>
+    <footer><span>Prompt Articulator · Local-first prompt shaping</span><span>Local rules · No account · No AI API key · No tracking</span></footer>
     {notice && <div className="toast" role="status">{notice}</div>}
   </main>
 }
