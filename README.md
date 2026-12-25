@@ -53,3 +53,9 @@ Review GitHub Pages' current acceptable-use and commercial-use terms before usin
 - Cross-device synchronization and accounts.
 
 No API credentials or signing keys belong in this public repository.
+
+## Ownership and reuse
+
+Copyright © 2026 François-EF-WebOps. All rights reserved.
+
+This repository is publicly visible for inspection. It has no open-source licence. GitHub's platform terms may permit viewing and forking the repository, but no general permission is granted to reuse, modify, redistribute, rebrand, or commercially exploit the project code, name, or original assets. Contact the repository owner for permission. This notice does not limit rights that cannot be restricted under applicable law.
