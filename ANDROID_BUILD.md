@@ -25,6 +25,24 @@ Before public distribution:
 3. Add signing secrets to the build environment only after deciding where the private key will be stored.
 4. Build and sign a release APK.
 5. Verify its signature, checksum, installed behaviour, upgrade path and offline operation.
-6. Publish the signed APK to the website's download path and show its version, size, release date and checksum.
+6. The website links to the stable URL `https://github.com/Francois-EF-WebOps/prompt-articulator/releases/latest/download/Prompt-Articulator.apk`.
+
+### Automatic releases
+
+The **Publish Prompt Articulator Android release** workflow runs when app source, Android project, or build configuration changes reach `main`. It creates a versioned GitHub Release and attaches:
+
+- `Prompt-Articulator.apk` — the signed installer.
+- `Prompt-Articulator.apk.sha256` — SHA-256 checksum.
+
+The website always points to the latest release asset, so the download URL does not change between app updates. The workflow also supports manual dispatch from the Actions tab.
+
+Configure these repository Actions secrets before merging/enabling the release workflow:
+
+- `ANDROID_SIGNING_KEYSTORE_BASE64` — base64-encoded permanent JKS/PKCS12 keystore.
+- `ANDROID_KEYSTORE_PASSWORD` — keystore password.
+- `ANDROID_KEY_ALIAS` — signing-key alias.
+- `ANDROID_KEY_PASSWORD` — key password.
+
+Keep two offline backups of the keystore and store its passwords separately. Losing the key prevents Android in-place updates for existing installations. Never commit the keystore or passwords to this repository.
 
 Never publish a debug-signed APK as the customer release. Do not commit a keystore or passwords to this repository.
