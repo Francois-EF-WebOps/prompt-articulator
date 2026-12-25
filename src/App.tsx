@@ -36,18 +36,16 @@ function readHistory(): SavedPrompt[] {
 }
 
 function articulatePrompt(request: string) {
-  const cleanRequest = request.trim()
-  if (!cleanRequest) return ''
+  const originalRequest = request.trim()
+  if (!originalRequest) return ''
   return [
-    'Help me with the request below. Treat my words as the source of truth for what I want:',
-    cleanRequest,
-    'Please:',
-    '- Focus on the outcome I am asking for, not a different or broader task.',
-    '- Keep my meaning, priorities, and stated limits.',
-    '- Do not invent facts, requirements, resources, or preferences.',
-    '- If something essential is unclear, ask me the smallest number of useful questions. Otherwise, state any assumptions.',
-    '- Give me a clear, practical response in a format that suits my request.',
-    '- Distinguish verified facts from estimates, assumptions, and uncertainty.',
+    'Please help me with this request:',
+    originalRequest,
+    'Keep the meaning, priorities, and limits of my words. Do not silently change what I am asking.',
+    'If spelling, grammar, phrasing, or voice-dictation errors may affect the meaning, briefly suggest what you think I meant before answering.',
+    'If more than one interpretation is plausible, or a suggested correction could change my meaning, ask me to confirm first.',
+    'Do not invent details, requirements, resources, or preferences.',
+    'Then address the request in a clear, practical format. Distinguish verified facts from assumptions and estimates.',
   ].join('\n\n')
 }
 
@@ -211,16 +209,16 @@ export default function App() {
 
       <section className="panel output">
         <div className="section-head">
-          <div><span className="step">02 / YOUR PROMPT</span><h2>Here is a structured version</h2></div>
+          <div><span className="step">02 / YOUR PROMPT</span><h2>Your prompt</h2></div>
           <span className="preview-label">LIVE RESULT</span>
         </div>
-        <p className="companion-message">{prompt ? 'I have kept your original words and added a little structure. Read through it and make sure it still says what you mean.' : 'When you are ready, your prompt will take shape here. You stay in control of every word.'}</p>
+        <p className="companion-message">{prompt ? 'Your prompt is ready. Review it, then copy or share it with the AI app you choose.' : 'When you are ready, your prompt will take shape here. You stay in control of every word.'}</p>
         <div className="prompt-preview">{prompt || <span className="placeholder">Your words will appear here as a prompt you can review before sharing.</span>}</div>
         <div className="output-actions">
           <button className="button primary" onClick={copyPrompt}>Copy prompt</button>
           <button className="button share" onClick={sharePrompt}>↗ Share to AI app</button>
         </div>
-        <p className="handoff-note">This step uses a local template, not an AI model. Sharing sends the text to the app you choose. The receiving app handles what happens next.</p>
+        <p className="handoff-note">Prompt Articulator prepares this text on your device. The AI app you choose handles the response.</p>
       </section>
     </div>
 
