@@ -27,7 +27,7 @@ The current articulation step is deterministic and runs in the browser. It does 
 
 ## Local development
 
-Requires Node.js 22 and npm. Direct dependency versions are pinned in `package.json`. Generate and commit a `package-lock.json` during the first dependency install, then use `npm ci` in CI.
+Requires Node.js 22 and npm. Direct dependency versions are pinned in `package.json`.
 
 ```bash
 npm install
@@ -49,13 +49,12 @@ Review GitHub Pages' current acceptable-use and commercial-use terms before usin
 - User-selected local AI/model execution.
 - Provider adapters and secure server-side execution.
 - Native Android AppFunctions integration.
-- Native Android APK/AAB packaging and signing.
 - Cross-device synchronization and accounts.
 
 No API credentials or signing keys belong in this public repository.
 
 ## Ownership and reuse
 
-Copyright © 2026 François-EF-WebOps. All rights reserved.
+Copyright © 2026 Essaï Finley François. All rights reserved.
 
-This repository is publicly visible for inspection. It has no open-source licence. GitHub's platform terms may permit viewing and forking the repository, but no general permission is granted to reuse, modify, redistribute, rebrand, or commercially exploit the project code, name, or original assets. Contact the repository owner for permission. This notice does not limit rights that cannot be restricted under applicable law.
+This repository is publicly visible for inspection. It has no open-source licence. GitHub's platform terms may permit viewing and forking the repository, but no general permission is granted to reuse, modify, redistribute, rebrand, or commercially exploit the project code, name, or original assets. Contact the copyright holder for permission. This notice does not limit rights that cannot be restricted under applicable law.
