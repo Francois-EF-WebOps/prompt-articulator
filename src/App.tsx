@@ -1,5 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 
+declare global {
+  interface Window {
+    PromptArticulatorNative?: {
+      copyText: (text: string) => void
+      shareText: (text: string) => void
+    }
+  }
+}
+
 type SavedPrompt = { id: string; title: string; prompt: string; createdAt: number; task?: string }
 const STORAGE_KEY = 'prompt-articulator.history.v1'
 const MAX_REQUEST_LENGTH = 10_000
@@ -76,6 +85,11 @@ export default function App() {
       setNotice('Start with a few words. We can shape them together.')
       return
     }
+    if (window.PromptArticulatorNative) {
+      window.PromptArticulatorNative.copyText(prompt)
+      setNotice('Copied. Your prompt is ready to use.')
+      return
+    }
     try {
       await navigator.clipboard.writeText(prompt)
       setNotice('Copied. Your prompt is ready to use.')
@@ -87,6 +101,11 @@ export default function App() {
   async function sharePrompt() {
     if (!prompt) {
       setNotice('Start with a few words. We can shape them together.')
+      return
+    }
+    if (window.PromptArticulatorNative) {
+      window.PromptArticulatorNative.shareText(prompt)
+      setNotice('Choose an app to share your prompt.')
       return
     }
     if (navigator.share) {

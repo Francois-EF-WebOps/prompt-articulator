@@ -53,3 +53,16 @@ Review GitHub Pages' current acceptable-use and commercial-use terms before usin
 - Cross-device synchronization and accounts.
 
 No API credentials or signing keys belong in this public repository.
+
+
+## Standalone Android APK
+
+The Android project wraps the same React/Vite application in a native Android WebView. The production web build is copied into the APK, so the installed app does not need the website or an internet connection to run. Android's system WebView remains a platform component. The Android wrapper has no Internet permission and blocks non-bundled web requests.
+
+The Android wrapper provides native clipboard and Android share-sheet actions. Draft history remains in the app's local WebView storage on that device.
+
+### Build a test APK
+
+The repository's **Build Android APK** GitHub Actions workflow creates a debug-signed APK artifact for installation testing. A debug APK is for testing, not public distribution. A separately generated, securely stored release signing key is required before publishing a customer download.
+
+See [ANDROID_BUILD.md](ANDROID_BUILD.md) for the build and release process.
