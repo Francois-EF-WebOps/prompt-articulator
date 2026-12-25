@@ -4,6 +4,10 @@ plugins {
 }
 
 android {
+    buildFeatures {
+        buildConfig = true
+    }
+
     namespace = "com.francoisefwebops.promptarticulator"
     compileSdk = 35
 
