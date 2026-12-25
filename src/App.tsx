@@ -35,7 +35,7 @@ function readHistory(): SavedPrompt[] {
 }
 
 function normaliseRequest(value: string) {
-  return value.trim().replace(/\\s+/g, ' ').toLocaleLowerCase()
+  return value.trim().replace(/\s+/g, ' ').toLocaleLowerCase()
 }
 
 export default function App() {
@@ -96,7 +96,7 @@ export default function App() {
       setNotice('You have already saved this thought. Find it in Recent drafts.')
       return
     }
-    const title = task.replace(/\\s+/g, ' ').slice(0, 54)
+    const title = task.replace(/\s+/g, ' ').slice(0, 54)
     const next = [{ id: crypto.randomUUID(), title, prompt, createdAt: Date.now(), task, clarification: clarification.trim() }, ...history].slice(0, MAX_HISTORY)
     setNotice(commitHistory(next) ? 'Your thought and clarification are saved on this device.' : 'This browser could not save your thought. Copy it before leaving.')
   }
