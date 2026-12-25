@@ -56,6 +56,9 @@ jobs:
       - name: Install web dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Run articulation regression tests
+        run: npm test
+
       - name: Build bundled web app
         run: npm run build:android
 
