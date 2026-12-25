@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 
-type SavedPrompt = { id: string; title: string; prompt: string; createdAt: number }
+type SavedPrompt = { id: string; title: string; prompt: string; createdAt: number; task?: string; context?: string; audience?: string; format?: string; constraints?: string }
 const STORAGE_KEY = 'prompt-articulator.history.v1'
 
 function readHistory(): SavedPrompt[] {
@@ -50,10 +50,10 @@ export default function App() {
   function savePrompt() {
     if (!task.trim()) { setNotice('Add an objective before saving'); return }
     const title = task.trim().replace(/\s+/g, ' ').slice(0, 54)
-    setHistory(current => [{ id: crypto.randomUUID(), title, prompt, createdAt: Date.now() }, ...current].slice(0, 30))
+    setHistory(current => [{ id: crypto.randomUUID(), title, prompt, createdAt: Date.now(), task, context, audience, format, constraints }, ...current].slice(0, 30))
     setNotice('Saved on this device')
   }
-  function loadPrompt(item: SavedPrompt) { setTask(item.title); setContext(''); setAudience(''); setConstraints(''); setFormat('A clear, structured answer with actionable steps'); setNotice('Saved prompt loaded. Review and adjust the fields.') }
+  function loadPrompt(item: SavedPrompt) { setTask(item.task ?? item.title); setContext(item.context ?? ''); setAudience(item.audience ?? ''); setConstraints(item.constraints ?? ''); setFormat(item.format ?? 'A clear, structured answer with actionable steps'); setNotice('Saved prompt loaded. Review and adjust the fields.') }
 
   return <main className="shell">
     <header className="topbar"><a className="brand" href="#top"><span className="brand-mark">P</span><span>Prompt <b>Articulator</b></span></a><span className="local-tag"><i /> Local-first</span></header>
