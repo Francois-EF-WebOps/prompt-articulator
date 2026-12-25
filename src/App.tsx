@@ -11,75 +11,74 @@ function readHistory(): SavedPrompt[] {
   } catch { return [] }
 }
 
-function buildPrompt(input: { task: string; context: string; audience: string; format: string; constraints: string }) {
-  const lines = [
-    `## Objective\n${input.task.trim()}`,
-    input.context.trim() ? `## Context\n${input.context.trim()}` : '',
-    input.audience.trim() ? `## Audience\n${input.audience.trim()}` : '',
-    `## Desired output\n${input.format}`,
-    input.constraints.trim() ? `## Constraints and preferences\n${input.constraints.trim()}` : '',
-    '## Instructions\n- Identify important missing information before making assumptions.\n- Be accurate; distinguish facts, assumptions and uncertainty.\n- Follow the requested format and constraints.\n- If the task cannot be completed as stated, explain why and propose the smallest useful next step.',
-  ].filter(Boolean)
-  return lines.join('\n\n')
+function articulatePrompt(request: string) {
+  const cleanRequest = request.trim()
+  if (!cleanRequest) return ''
+  return [
+    'Help me achieve the following request. Treat the text below as the source of truth for what I want:',
+    cleanRequest,
+    'Work through the request carefully:',
+    '- Identify the intended outcome and address the actual request, not a different or broader task.',
+    '- Preserve the meaning, priorities, and constraints expressed in the request.',
+    '- Do not invent facts, requirements, resources, or user preferences.',
+    '- If essential information is missing, ask the smallest number of clear questions before proceeding. Otherwise, state any necessary assumptions.',
+    '- Give a clear, useful answer in a format suited to the request, with concrete next steps where relevant.',
+    '- Distinguish verified facts from estimates, assumptions, and uncertainty.',
+  ].join('\n\n')
 }
 
 export default function App() {
-  const [task, setTask] = useState('')
-  const [context, setContext] = useState('')
-  const [audience, setAudience] = useState('')
-  const [format, setFormat] = useState('A clear, structured answer with actionable steps')
-  const [constraints, setConstraints] = useState('')
+  const [request, setRequest] = useState('')
   const [history, setHistory] = useState<SavedPrompt[]>(readHistory)
   const [notice, setNotice] = useState('')
-  const prompt = useMemo(() => buildPrompt({ task, context, audience, format, constraints }), [task, context, audience, format, constraints])
-  const quality = [task.trim().length > 12, context.trim().length > 0, audience.trim().length > 0, constraints.trim().length > 0].filter(Boolean).length
+  const prompt = useMemo(() => articulatePrompt(request), [request])
 
   useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(0, 30))) }, [history])
   useEffect(() => { if (!notice) return; const timer = window.setTimeout(() => setNotice(''), 2600); return () => window.clearTimeout(timer) }, [notice])
 
   async function copyPrompt() {
-    try { await navigator.clipboard.writeText(prompt); setNotice('Prompt copied') }
-    catch { setNotice('Copy is unavailable in this browser. Select the prompt and copy it manually.') }
+    if (!prompt) { setNotice('Describe what you want to do first'); return }
+    try { await navigator.clipboard.writeText(prompt); setNotice('Articulated prompt copied') }
+    catch { setNotice('Copy is unavailable in this browser. Select the result and copy it manually.') }
   }
   async function sharePrompt() {
+    if (!prompt) { setNotice('Describe what you want to do first'); return }
     if (navigator.share) {
       try { await navigator.share({ title: 'Prompt Articulator', text: prompt }) }
       catch (error) { if (error instanceof Error && error.name !== 'AbortError') setNotice('Sharing was not completed') }
     } else { await copyPrompt(); setNotice('Sharing is not supported here. Prompt copied instead.') }
   }
   function savePrompt() {
-    if (!task.trim()) { setNotice('Add an objective before saving'); return }
-    const title = task.trim().replace(/\s+/g, ' ').slice(0, 54)
-    setHistory(current => [{ id: crypto.randomUUID(), title, prompt, createdAt: Date.now(), task, context, audience, format, constraints }, ...current].slice(0, 30))
+    if (!request.trim()) { setNotice('Write or dictate a request before saving'); return }
+    const title = request.trim().replace(/\s+/g, ' ').slice(0, 54)
+    setHistory(current => [{ id: crypto.randomUUID(), title, prompt, createdAt: Date.now(), task: request }, ...current].slice(0, 30))
     setNotice('Saved on this device')
   }
-  function loadPrompt(item: SavedPrompt) { setTask(item.task ?? item.title); setContext(item.context ?? ''); setAudience(item.audience ?? ''); setConstraints(item.constraints ?? ''); setFormat(item.format ?? 'A clear, structured answer with actionable steps'); setNotice('Saved prompt loaded. Review and adjust the fields.') }
+  function loadPrompt(item: SavedPrompt) {
+    setRequest(item.task ?? item.prompt)
+    setNotice('Draft loaded')
+  }
 
   return <main className="shell">
     <header className="topbar"><a className="brand" href="#top"><span className="brand-mark">P</span><span>Prompt <b>Articulator</b></span></a><span className="local-tag"><i /> Local-first</span></header>
-    <section className="hero" id="top"><p className="eyebrow">THINK CLEARER. ASK BETTER.</p><h1>Turn a rough idea<br/><em>into a useful prompt.</em></h1><p className="intro">Shape what you mean before handing it to an AI assistant. Your drafts stay in this browser.</p></section>
+    <section className="hero" id="top"><p className="eyebrow">ONE THOUGHT. A CLEARER PROMPT.</p><h1>Say what you mean.<br/><em>We shape the prompt.</em></h1><p className="intro">Write or dictate what you want to achieve. Prompt Articulator turns your single input into a clearer prompt you can review, copy, or share with an AI assistant.</p></section>
     <div className="workspace">
       <section className="panel editor">
-        <div className="section-head"><div><span className="step">01 / ARTICULATE</span><h2>What are you trying to do?</h2></div><span className="counter">{quality}/4 details</span></div>
-        <label htmlFor="task">Your objective <span className="required">Required</span></label>
-        <textarea id="task" className="task-input" value={task} onChange={e => setTask(e.target.value)} placeholder="I need to compare two ways of doing…" rows={3}/>
-        <label htmlFor="context">Background and context <span className="optional">Optional</span></label>
-        <textarea id="context" value={context} onChange={e => setContext(e.target.value)} placeholder="What should the AI know before answering?" rows={3}/>
-        <div className="two-col"><div><label htmlFor="audience">Who is this for? <span className="optional">Optional</span></label><input id="audience" value={audience} onChange={e => setAudience(e.target.value)} placeholder="e.g. A technical team"/></div><div><label htmlFor="format">Output style</label><select id="format" value={format} onChange={e => setFormat(e.target.value)}><option>A clear, structured answer with actionable steps</option><option>A concise executive summary</option><option>A detailed technical explanation</option><option>A comparison table with trade-offs</option><option>A step-by-step implementation plan</option><option>Ask clarifying questions before answering</option></select></div></div>
-        <label htmlFor="constraints">Constraints and preferences <span className="optional">Optional</span></label>
-        <textarea id="constraints" value={constraints} onChange={e => setConstraints(e.target.value)} placeholder="Budget, tools, time limits, things to avoid…" rows={2}/>
-        <div className="actions"><button className="button primary" onClick={savePrompt}>Save draft</button><button className="button secondary" onClick={() => { setTask(''); setContext(''); setAudience(''); setConstraints(''); setNotice('Fields cleared') }}>Clear</button></div>
-        <p className="privacy-note"><span>◇</span> Drafts are stored locally on this device. Nothing is sent to an AI provider.</p>
+        <div className="section-head"><div><span className="step">01 / YOUR REQUEST</span><h2>What do you want to do?</h2></div><span className="counter">{request.trim().length} characters</span></div>
+        <label htmlFor="request">Write or dictate your request</label>
+        <textarea id="request" className="task-input single-input" value={request} onChange={e => setRequest(e.target.value)} placeholder="Describe what you want in your own words. You can type, or tap the microphone on your phone keyboard to dictate…" rows={7}/>
+        <p className="privacy-note"><span>◇</span> Use your keyboard's microphone for voice dictation. No separate speech permission is needed. Your draft stays in this browser.</p>
+        <div className="actions"><button className="button primary" onClick={savePrompt}>Save draft</button><button className="button secondary" onClick={() => { setRequest(''); setNotice('Input cleared') }}>Clear</button></div>
       </section>
       <section className="panel output">
-        <div className="section-head"><div><span className="step">02 / REVIEW</span><h2>Your articulated prompt</h2></div><span className="preview-label">LIVE PREVIEW</span></div>
-        <div className="prompt-preview">{task.trim() ? prompt : <span className="placeholder">Your structured prompt will appear here as you fill in the fields…</span>}</div>
+        <div className="section-head"><div><span className="step">02 / ARTICULATED PROMPT</span><h2>Ready for your AI assistant</h2></div><span className="preview-label">LIVE RESULT</span></div>
+        <div className="prompt-preview">{prompt || <span className="placeholder">Your articulated prompt will appear here as you type or dictate your request…</span>}</div>
         <div className="output-actions"><button className="button primary" onClick={copyPrompt}>Copy prompt</button><button className="button share" onClick={sharePrompt}>↗ Share to AI app</button></div>
-        <p className="handoff-note">Sharing opens Android's available share targets. The receiving app must support text sharing. This does not create an automatic agent connection.</p>
+        <p className="handoff-note">This version is shaped locally using a prompt template; it does not call an AI model. Sharing opens Android's available text-sharing targets. The receiving app must support text sharing.</p>
       </section>
     </div>
     <section className="history panel"><div className="section-head"><div><span className="step">03 / REUSE</span><h2>Recent drafts</h2></div><span className="counter">{history.length} / 30</span></div>
-      {history.length ? <div className="history-list">{history.map(item => <article className="history-item" key={item.id}><div><strong>{item.title}</strong><small>{new Date(item.createdAt).toLocaleString()}</small></div><div className="history-actions"><button onClick={() => loadPrompt(item)}>Load</button><button onClick={() => setHistory(current => current.filter(x => x.id !== item.id))} aria-label={`Delete ${item.title}`}>Delete</button></div></article>)}</div> : <p className="empty">No saved drafts yet. Save a prompt to keep it on this device.</p>}
+      {history.length ? <div className="history-list">{history.map(item => <article className="history-item" key={item.id}><div><strong>{item.title}</strong><small>{new Date(item.createdAt).toLocaleString()}</small></div><div className="history-actions"><button onClick={() => loadPrompt(item)}>Load</button><button onClick={() => setHistory(current => current.filter(x => x.id !== item.id))} aria-label={`Delete ${item.title}`}>Delete</button></div></article>)}</div> : <p className="empty">No saved drafts yet. Save a request to keep it on this device.</p>}
       {history.length > 0 && <button className="clear-history" onClick={() => { if (window.confirm('Delete all locally saved drafts?')) setHistory([]) }}>Clear all history</button>}
     </section>
     <footer><span>Prompt Articulator · Early prototype</span><span>No account · No API key · No tracking</span></footer>
